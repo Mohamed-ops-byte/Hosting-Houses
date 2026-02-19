@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
 import { MapPin, Bed, Bath, Maximize, Star, Heart } from 'lucide-react';
-import { useState } from 'react';
+import { toggleFavorite } from '../../redux/actions';
 
 const PropertyCard = ({ property }) => {
-  const [isFavorite, setIsFavorite] = useState(false);
+  const dispatch = useDispatch();
+  const favoriteIds = useSelector(state => state.favorites.favoriteIds);
+  const isFavorite = favoriteIds.includes(property.id);
 
   return (
     <div className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-elegant-lg transition-all duration-300 group">
@@ -36,7 +39,7 @@ const PropertyCard = ({ property }) => {
         <button
           onClick={(e) => {
             e.preventDefault();
-            setIsFavorite(!isFavorite);
+            dispatch(toggleFavorite(property.id));
           }}
           className="absolute top-4 left-1/2 transform -translate-x-1/2 bg-white/90 backdrop-blur-sm p-2 rounded-full hover:bg-white transition-all shadow-lg"
         >

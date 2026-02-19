@@ -1,13 +1,23 @@
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import Header from '../components/shared/Header';
 import Footer from '../components/shared/Footer';
 import Hero from '../components/home/Hero';
 import Categories from '../components/home/Categories';
 import PropertyGrid from '../components/property/PropertyGrid';
 import { properties } from '../data/properties';
+import { setProperties, setFeaturedProperties } from '../redux/actions';
 import { Sparkles, TrendingUp, Award } from 'lucide-react';
 
 const HomePage = () => {
-  const featuredProperties = properties.filter(p => p.featured);
+  const dispatch = useDispatch();
+  const featuredProperties = useSelector(state => state.properties.featured);
+
+  useEffect(() => {
+    // تحميل العقارات في Redux Store
+    dispatch(setProperties(properties));
+    dispatch(setFeaturedProperties(properties.filter(p => p.featured)));
+  }, [dispatch]);
 
   return (
     <div className="min-h-screen">

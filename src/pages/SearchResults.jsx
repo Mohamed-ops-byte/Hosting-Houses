@@ -1,21 +1,34 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import Header from '../components/shared/Header';
 import Footer from '../components/shared/Footer';
 import PropertyGrid from '../components/property/PropertyGrid';
 import { properties } from '../data/properties';
+import { setProperties, setFilters, resetFilters } from '../redux/actions';
 import { SlidersHorizontal, X } from 'lucide-react';
 
 const SearchResults = () => {
-  const [filters, setFilters] = useState({
-    priceMin: 0,
-    priceMax: 5000,
-    bedrooms: '',
-    type: '',
-    city: ''
-  });
+  const dispatch = useDispatch();
+  const allProperties = useSelector(state => state.properties.all);
+  const filters = useSelector(state => state.filters);
   const [showFilters, setShowFilters] = useState(false);
 
-  const filteredProperties = properties.filter(property => {
+  useEffect(() => {
+    // تحميل العقارات في Redux Store
+    if (allProperties.length === 0) {
+      dispatch(setProperties(properties));
+    }
+  }, [dispatch, allProperties.length]);
+
+  const handleFilterChange = (filterName, value) => {
+    dispatch(setFilters({ ...filters, [filterName]: value }));
+  };
+
+  const handleResetFilters = () => {
+    dispatch(resetFilters());
+  };
+
+  const filteredProperties = allProperties.filter(property => {
     if (filters.priceMin && property.price < filters.priceMin) return false;
     if (filters.priceMax && property.price > filters.priceMax) return false;
     if (filters.bedrooms && property.bedrooms !== parseInt(filters.bedrooms)) return false;
@@ -69,7 +82,7 @@ const SearchResults = () => {
                       <input
                         type="number"
                         value={filters.priceMin}
-                        onChange={(e) => setFilters({ ...filters, priceMin: parseInt(e.target.value) || 0 })}
+                        onChange={(e) => handleFilterChange('priceMin', parseInt(e.target.value) || 0)}
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent"
                         placeholder="0"
                       />
@@ -79,7 +92,7 @@ const SearchResults = () => {
                       <input
                         type="number"
                         value={filters.priceMax}
-                        onChange={(e) => setFilters({ ...filters, priceMax: parseInt(e.target.value) || 5000 })}
+                        onChange={(e) => handleFilterChange('priceMax', parseInt(e.target.value) || 5000)}
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent"
                         placeholder="5000"
                       />
@@ -92,7 +105,7 @@ const SearchResults = () => {
                   <label className="block text-gray-700 font-semibold mb-3">نوع العقار</label>
                   <select
                     value={filters.type}
-                    onChange={(e) => setFilters({ ...filters, type: e.target.value })}
+                    onChange={(e) => handleFilterChange('type', e.target.value)}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent"
                   >
                     <option value="">الكل</option>
@@ -110,7 +123,7 @@ const SearchResults = () => {
                   <label className="block text-gray-700 font-semibold mb-3">عدد غرف النوم</label>
                   <select
                     value={filters.bedrooms}
-                    onChange={(e) => setFilters({ ...filters, bedrooms: e.target.value })}
+                    onChange={(e) => handleFilterChange('bedrooms', e.target.value)}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent"
                   >
                     <option value="">الكل</option>
@@ -127,7 +140,7 @@ const SearchResults = () => {
                   <label className="block text-gray-700 font-semibold mb-3">المدينة</label>
                   <select
                     value={filters.city}
-                    onChange={(e) => setFilters({ ...filters, city: e.target.value })}
+                    onChange={(e) => handleFilterChange('city', e.target.value)}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent"
                   >
                     <option value="">الكل</option>
@@ -138,13 +151,7 @@ const SearchResults = () => {
 
                 {/* Reset Button */}
                 <button
-                  onClick={() => setFilters({
-                    priceMin: 0,
-                    priceMax: 5000,
-                    bedrooms: '',
-                    type: '',
-                    city: ''
-                  })}
+                  onClick={handleResetFilters}
                   className="w-full py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                 >
                   إعادة تعيين

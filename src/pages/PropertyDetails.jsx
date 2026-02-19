@@ -1,8 +1,10 @@
 import { useParams, Link } from 'react-router-dom';
 import { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import Header from '../components/shared/Header';
 import Footer from '../components/shared/Footer';
 import { properties } from '../data/properties';
+import { toggleFavorite } from '../redux/actions';
 import { 
   MapPin, Bed, Bath, Maximize, Star, Heart, Share2, 
   Wifi, Car, Shield, Coffee, Wind, Tv, User, CheckCircle
@@ -10,9 +12,11 @@ import {
 
 const PropertyDetails = () => {
   const { id } = useParams();
+  const dispatch = useDispatch();
   const property = properties.find(p => p.id === parseInt(id));
   const [selectedImage, setSelectedImage] = useState(0);
-  const [isFavorite, setIsFavorite] = useState(false);
+  const favoriteIds = useSelector(state => state.favorites.favoriteIds);
+  const isFavorite = favoriteIds.includes(parseInt(id));
 
   if (!property) {
     return (
@@ -61,7 +65,7 @@ const PropertyDetails = () => {
               {/* Action Buttons */}
               <div className="absolute top-4 left-4 flex gap-2">
                 <button
-                  onClick={() => setIsFavorite(!isFavorite)}
+                  onClick={() => dispatch(toggleFavorite(parseInt(id)))}
                   className="bg-white/90 backdrop-blur-sm p-3 rounded-full hover:bg-white transition-all shadow-lg"
                 >
                   <Heart className={`h-5 w-5 ${isFavorite ? 'fill-red-500 text-red-500' : 'text-gray-700'}`} />
